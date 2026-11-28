@@ -3,8 +3,16 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.dialects.postgresql import ARRAY
 from datetime import date
+import enum
 
 from typing import Optional, List
+
+class MenuStatus(enum.Enum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
 
 #database models
 
@@ -13,8 +21,10 @@ class Menu(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     day: Mapped[date] #so we can sort by date
-    specials: Mapped[List["Special"]] = relationship(order_by="Special.position")
-
+    
+    specials: Mapped[List["Special"]] = relationship(order_by="Special.position")    
+    status: Mapped[MenuStatus] = mapped_column(server_default='PENDING')
+    error_message: Mapped[Optional[str]]
 
 
 class Special(Base):
