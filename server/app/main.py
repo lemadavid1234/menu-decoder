@@ -5,7 +5,7 @@ from fastapi import Depends
 from pathlib import Path
 import uuid
 
-from app.database import get_db, Session, engine, Base
+from app.database import get_db, Session
 from app.llm import get_text_from_llm, LLMError, get_explanation_from_llm
 # from app.schemas import Menu #note: from app import models, schema --> use models.Menu and schemas.Menu to avoid overwriting each other
 from app import models
@@ -25,8 +25,6 @@ app.add_middleware(
 upload_dir = Path("./uploads") #begins where uvicorn was started (/server), therefore uploads go into /server/uploads
 upload_dir.mkdir(exist_ok=True)
 
-# once database and models classes are registered, create tables
-Base.metadata.create_all(engine)
 
 
 @app.get("/hello")
