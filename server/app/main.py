@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, HTTPException
+from fastapi import FastAPI, UploadFile, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends
 
@@ -10,7 +10,7 @@ from app.llm import get_text_from_llm, LLMError, get_explanation_from_llm
 # from app.schemas import Menu #note: from app import models, schema --> use models.Menu and schemas.Menu to avoid overwriting each other
 from app import models
 from app import schemas
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 app = FastAPI()
 
@@ -112,8 +112,8 @@ def get_menu_by_id(menu_id: int, db: Session = Depends(get_db)):
 
 
 
-@app.post("/api/menus/{menu_id}/explanation", response_model=schemas.ExplainedMenu)
-def create_menu_explanation(menu_id: int, db: Session = Depends(get_db)):
+@app.post("/api/menus/{menu_id}/explanation", response_model=schemas.ExplanationResponse)
+def create_menu_explanation(menu_id: int, response: Response, db: Session = Depends(get_db)):
 
     db_menu = db.get(models.Menu, menu_id)
     if not db_menu:
@@ -123,42 +123,73 @@ def create_menu_explanation(menu_id: int, db: Session = Depends(get_db)):
     if not db_menu.specials:
         raise HTTPException(status_code=500, detail='Cannot process an empty menu')
 
-    # idempotency check, if menu_id with existing explanation already exists, return Menu
-    if db_menu.specials[0].description is not None:
+    # since we have status field now, we can check if status field is completed so a refresh after completion will instantly return menu
+    if db_menu.status == models.MenuStatus.COMPLETED:
         return db_menu
 
-    #convert menu (database row) into a schemas.ConfirmedMenu
-    #ConfigDict allows ConfirmedMenu pydantic model to read off attributes of an object 
-    confirmed_menu = schemas.ConfirmedMenu.model_validate(db_menu)
 
-    try:
-        explained_specials_list = get_explanation_from_llm(confirmed_menu)
-    except LLMError as e:
-        raise HTTPException(status_code=502, detail=f"error is {e}")
-
-
-    #check if explained_specials_list.specials is same length of confirmed_menu.specials
-    #also check if explained_specials_list.specials["position"] are in order from 0...n-1
-    if len(confirmed_menu.specials) != len(explained_specials_list.specials):
-        raise HTTPException(status_code=502, detail="confirmed_menu and explained_specials_list's specials list are not of same length")
-
-    for i in range(len(explained_specials_list.specials)):
-        if i != explained_specials_list.specials[i].position:
-            raise HTTPException(status_code=502, detail="explained_specials_list's position indexing is out of order")
-
-
-    #pair each explanation with its models.Special row (zip(db_menu.specials, explanations)) and set the explanation fields on the row
-    for special, explanation in zip(db_menu.specials, explained_specials_list.specials):
-        special.possible_ingredients = explanation.possible_ingredients
-        special.allergens = explanation.allergens
-        special.dietary_restrictions = explanation.dietary_restrictions
-        special.origin = explanation.origin
-        special.description = explanation.description
-        special.suggested_wine_pairing = explanation.suggested_wine_pairing
-        special.pronunciation = explanation.pronunciation
-
+    # handle in flight duplicate calls, where user either refreshes page or opens another tab which triggers the POST /explanation endpoint again during Claude response
+    stmt = update(models.Menu).where(models.Menu.id == menu_id, models.Menu.status == models.MenuStatus.PENDING).values(status=models.MenuStatus.PROCESSING)
+    result = db.execute(stmt) 
     db.commit()
-    db.refresh(db_menu)
+    
+    if result.rowcount == 1:  # type: ignore[attr-defined]
 
-    return db_menu
+    
+        try:
+            #convert menu (database row) into a schemas.ConfirmedMenu
+            #ConfigDict allows ConfirmedMenu pydantic model to read off attributes of an object 
+            confirmed_menu = schemas.ConfirmedMenu.model_validate(db_menu)
+
+            explained_specials_list = get_explanation_from_llm(confirmed_menu)
+
+            #check if explained_specials_list.specials is same length of confirmed_menu.specials
+            #also check if explained_specials_list.specials["position"] are in order from 0...n-1
+            if len(confirmed_menu.specials) != len(explained_specials_list.specials):
+                raise ValueError("confirmed_menu and explained_specials_list's specials list are not of same length")
+        
+            for i in range(len(explained_specials_list.specials)):
+                if i != explained_specials_list.specials[i].position:
+                    raise ValueError("explained_specials_list's position indexing is out of order")
+        
+        
+            #pair each explanation with its models.Special row (zip(db_menu.specials, explanations)) and set the explanation fields on the row
+            for special, explanation in zip(db_menu.specials, explained_specials_list.specials):
+                special.possible_ingredients = explanation.possible_ingredients
+                special.allergens = explanation.allergens
+                special.dietary_restrictions = explanation.dietary_restrictions
+                special.origin = explanation.origin
+                special.description = explanation.description
+                special.suggested_wine_pairing = explanation.suggested_wine_pairing
+                special.pronunciation = explanation.pronunciation
+
+            # at end of claude processing and setting explanations, we update the menu row to have status='COMPLETED'
+            db_menu.status = models.MenuStatus.COMPLETED
+
+            db.commit()
+            db.refresh(db_menu)
+        
+            return db_menu
+
+        except Exception as e:
+            # LLMError is a subclass of Exception so except Execption already catches it
+            db.rollback()
+            print(e)
+            db_menu.status = models.MenuStatus.FAILED
+            error_message = f"Failed to process Menu"
+            db_menu.error_message = error_message
+
+            db.commit()
+            return schemas.Failed(status="failed", error_message=error_message)
+
+    else: 
+        if db_menu.status == models.MenuStatus.PROCESSING:
+            response.status_code = 202
+            return schemas.Processing(status="processing")
+        elif db_menu.status == models.MenuStatus.COMPLETED:
+            return db_menu
+        elif db_menu.status == models.MenuStatus.FAILED:
+            return schemas.Failed(status="failed", error_message=db_menu.error_message or "Something went wrong...")
+        else:
+            raise HTTPException(status_code=500, detail=f"Unexpected status {db_menu.status} after a lost claim")
 

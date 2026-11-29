@@ -7,7 +7,7 @@ import enum
 
 from typing import Optional, List
 
-class MenuStatus(enum.Enum):
+class MenuStatus(str, enum.Enum):
     PENDING = "pending"
     PROCESSING = "processing"
     COMPLETED = "completed"

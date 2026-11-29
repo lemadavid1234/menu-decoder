@@ -1,5 +1,5 @@
 from pydantic import BaseModel # for Pydantic to validate fields and structure
-from typing import List
+from typing import List, Literal, Annotated
 from datetime import date
 from pydantic import ConfigDict, Field
 
@@ -53,6 +53,16 @@ class ExplainedSpecial(SpecialExplanation):
 
 #final output we need
 class ExplainedMenu(BaseModel):
-    #list of explained specials?
     specials: List[ExplainedSpecial]
     day: date
+    status: Literal["completed"]
+
+class Processing(BaseModel):
+    status: Literal["processing"]
+
+class Failed(BaseModel):
+    status: Literal["failed"]
+    error_message: str
+
+
+ExplanationResponse = Annotated[ExplainedMenu | Processing | Failed, Field(discriminator="status")]
