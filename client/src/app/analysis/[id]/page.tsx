@@ -24,6 +24,7 @@ export default async function AnalysisPage({ params } : { params: Promise<{id: s
     
     const menu: SavedMenu = await res.json();
 
+    const count = menu.specials.length;
 
 
 
@@ -48,8 +49,8 @@ export default async function AnalysisPage({ params } : { params: Promise<{id: s
                 {/* when only want SpecialsSkeleton Block */}
                 {/* <SpecialsSkeleton count={menu.specials.length}/> */}
 
-                <Suspense fallback={<SpecialsSkeleton count={menu.specials.length}/>}>
-                    <ExplainedSpecials id={id}/>
+                <Suspense fallback={<SpecialsSkeleton count={count}/>}>
+                    <ExplainedSpecials id={id} count={count}/>
                 </Suspense>
 
 

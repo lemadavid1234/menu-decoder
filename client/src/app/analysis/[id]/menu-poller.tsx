@@ -1,0 +1,37 @@
+"use client"
+
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { SavedMenu } from "@/types/menu"
+
+export default function MenuPoller({ id }: { id : string } ) {
+
+    const router = useRouter()
+
+    useEffect(() => {
+        const intervalID = setInterval(async () => {
+            
+            console.log(`polling menu ${id}`)
+            try {
+                const res = await fetch(`http://localhost:8001/api/menus/${id}`)
+                if (!res.ok) return //backend hiccup: try again next tick
+
+                const menu: SavedMenu = await res.json();
+
+                if (menu.status === "completed" || menu.status === "failed") {
+                    clearInterval(intervalID) //stop before refreshing, so it only happens once
+                    router.refresh() //server re-renders: cards or the failed view
+                }
+                //else "processing" do nothing the next tick checks again
+            } catch {
+                //network error (backend down): keep polling
+            }
+
+        }, 3000)
+
+        return () => clearInterval(intervalID);
+    }, [id, router])
+
+
+    return null
+}

@@ -23,6 +23,8 @@ export type SavedMenu = {
     id: number
     specials: Special[]
     day: string | null
+    status: "pending" | "processing" | "completed" | "failed"
+    error_message: string | null
 }
 
 export type ExplainedSpecial = {
@@ -42,4 +44,16 @@ export type ExplainedSpecial = {
 export type ExplainedMenu = {
     day: string | null
     specials: ExplainedSpecial[]
+    status: "completed"
 }
+
+type Processing = {
+    status: "processing"
+}
+
+type Failed = {
+    status: "failed"
+    error_message: string
+}
+
+export type ExplanationResponse = ExplainedMenu | Processing | Failed

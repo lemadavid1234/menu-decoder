@@ -1,32 +1,48 @@
-import { ExplainedMenu } from "../../../types/menu"
+import { ExplanationResponse } from "@/types/menu"
 import SpecialCard from "./special-card";
+import SpecialsSkeleton from "./specials-skeleton";
+import MenuPoller from "./menu-poller";
+import Link from "next/link"
 
 
-export default async function ExplainedSpecials({ id }: { id: string }) {
-
-    //await POST to /api/menus/{menu_id}/explanation
-    //POST returns 
-    //fastapi automatically converts a path parameter from a string into a integer if the path par is annotated with the 'int' type hint
+export default async function ExplainedSpecials({ id, count }: { id: string, count: number }) {
 
     // await new Promise((resolve) => setTimeout(resolve, 5000))
     const res = await fetch(`http://localhost:8001/api/menus/${id}/explanation`, {
         method: 'POST'
     })
 
+    //handles real errors like a 404 or a 500
     if (!res.ok) {
         throw new Error("error with HTTP request to POST /api/menus/{id}/explanation endpoint");
     }
 
-    const menu: ExplainedMenu = await res.json();
+    const menu: ExplanationResponse = await res.json();
 
-
-    return (
-        <div className="w-full max-w-5xl py-4">
-            <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {menu.specials.map((s) => (
-                    <SpecialCard key={s.position} special={s}/>
-                ))}
-            </ul>
-        </div>
-    )
+    if (menu.status === "processing") {
+        return (
+            <>
+                <SpecialsSkeleton count={count} />
+                <MenuPoller id={id} />
+            </>
+        )
+    } else if (menu.status === "failed") {
+        return (
+            <div className="flex flex-col items-center mt-10 gap-4">
+                <p className="text-3xl">Whoops!</p>
+                <p className="text-center">Error message: {menu.error_message}</p>
+                <Link href="/" className="text-white bg-burgundy py-2 px-4 rounded">Back to Home</Link>
+            </div>
+        )
+    } else {
+        return (
+            <div className="w-full max-w-5xl py-4">
+                <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {menu.specials.map((s) => (
+                        <SpecialCard key={s.position} special={s} />
+                    ))}
+                </ul>
+            </div>
+        )
+    }
 }
