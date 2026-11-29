@@ -29,6 +29,8 @@ class ConfirmedMenu(BaseModel):
 # menu loaded from the database: the GET response
 class SavedMenu(ConfirmedMenu):
     id: int
+    status: Literal["pending", "processing", "completed", "failed"]
+    error_message: str | None
 
 # claudes explanation of one special
 class SpecialExplanation(BaseModel):
