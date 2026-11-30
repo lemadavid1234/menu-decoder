@@ -2,9 +2,6 @@ from fastapi import FastAPI, UploadFile, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends
 
-from pathlib import Path
-import uuid
-
 from app.database import get_db, Session
 from app.llm import get_text_from_llm, LLMError, get_explanation_from_llm
 # from app.schemas import Menu #note: from app import models, schema --> use models.Menu and schemas.Menu to avoid overwriting each other
@@ -21,11 +18,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
-
-upload_dir = Path("./uploads") #begins where uvicorn was started (/server), therefore uploads go into /server/uploads
-upload_dir.mkdir(exist_ok=True)
-
-
 
 @app.get("/hello")
 def greet():
@@ -44,16 +36,7 @@ def create_upload(photo: UploadFile):
     if photo.content_type not in ('image/jpeg', 'image/png'):
         raise HTTPException(status_code=415, detail='Image type not supported. Must be .PNG or .JPG')
 
-    # creating unique file_name
-    unique_filename = f"{uuid.uuid4()}_{Path(photo.filename).stem}.{photo.content_type.split("/")[-1]}"
-
-
     content_bytes = photo.file.read()
-
-    # saves to local disk for manual checking if uploaded file wasn't corrupted and is the same one
-    destination = f"{upload_dir}/{unique_filename}"
-    with open(destination, "wb") as buffer:
-        buffer.write(content_bytes)
 
     try:
         menu = get_text_from_llm(content_bytes, photo.content_type)
@@ -64,7 +47,7 @@ def create_upload(photo: UploadFile):
     if not menu.is_special:
         raise HTTPException(status_code=422, detail='Image uploaded is not a menu.')
     
-    return {"original": photo.filename, "new_file_name": unique_filename,  "file_size": photo.size, "content_type": photo.content_type, "menu": menu, "successful": True}
+    return {"original": photo.filename, "file_size": photo.size, "content_type": photo.content_type, "menu": menu, "successful": True}
 
 
 @app.post("/api/menus")
