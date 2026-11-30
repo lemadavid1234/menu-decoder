@@ -15,10 +15,4 @@ load_dotenv(Path(__file__).parent.parent.parent / ".env")
 
 ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
 
-POSTGRES_USER = os.environ["POSTGRES_USER"]
-POSTGRES_PASSWORD = os.environ["POSTGRES_PASSWORD"]
-POSTGRES_DB = os.environ["POSTGRES_DB"]
-DB_HOST_PORT = os.environ["DB_HOST_PORT"]
-
-# connection string SQLAlchemy needs to reach Postgres (dialect+driver://user:pass@host:port/dbname)
-CONNECTION_URL = f"postgresql+psycopg://{POSTGRES_USER}:{POSTGRES_PASSWORD}@localhost:{DB_HOST_PORT}/{POSTGRES_DB}"
+DATABASE_URL = os.environ["DATABASE_URL"]
