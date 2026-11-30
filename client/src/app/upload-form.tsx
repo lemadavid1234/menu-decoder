@@ -41,7 +41,7 @@ export default function UploadForm({ prevSpecials }: { prevSpecials: React.React
             setError(undefined);
             setMenu(undefined);
             setDraft(undefined);
-            const response = await fetch('http://localhost:8001/api/photos', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/photos`, {
                 method: "POST",
                 body: formData,
             });

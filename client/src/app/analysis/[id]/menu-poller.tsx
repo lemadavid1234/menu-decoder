@@ -13,7 +13,7 @@ export default function MenuPoller({ id }: { id : string } ) {
             
             console.log(`polling menu ${id}`)
             try {
-                const res = await fetch(`http://localhost:8001/api/menus/${id}`)
+                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}`)
                 if (!res.ok) return //backend hiccup: try again next tick
 
                 const menu: SavedMenu = await res.json();

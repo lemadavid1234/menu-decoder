@@ -3,7 +3,7 @@ import Link from "next/link"
 export default async function PrevSpecials() {
 
 
-    const res = await fetch('http://localhost:8001/api/menus/latest')
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/latest`)
 
     if (!res.ok) {
         throw new Error('error fetching most recent menu')

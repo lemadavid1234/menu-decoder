@@ -34,7 +34,7 @@ export default function ReviewForm({ draft, setDraft, reset }: { draft: Extracte
         // day: date
 
         try {
-            const response = await fetch('http://localhost:8001/api/menus', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus`, {
                 method: 'POST',
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(finalMenu) //endpoint takes a Pydantic model, so FastAPI expects JSON in the body

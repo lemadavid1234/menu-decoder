@@ -13,7 +13,7 @@ export default async function AnalysisPage({ params } : { params: Promise<{id: s
     if (!id) return; //routes `params` values are types as 'string', 'string[]', or undefined
 
     // await GET
-    const res = await fetch(`http://localhost:8001/api/menus/${id}`)
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}`)
 
     //invalid id parameter leads to Next.js not-found UI
     if (res.status === 404) notFound();

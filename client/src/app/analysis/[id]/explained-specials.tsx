@@ -8,7 +8,7 @@ import Link from "next/link"
 export default async function ExplainedSpecials({ id, count }: { id: string, count: number }) {
 
     // await new Promise((resolve) => setTimeout(resolve, 5000))
-    const res = await fetch(`http://localhost:8001/api/menus/${id}/explanation`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}/explanation`, {
         method: 'POST'
     })
 
