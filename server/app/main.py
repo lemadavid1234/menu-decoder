@@ -123,8 +123,10 @@ def create_menu_explanation(menu_id: int, response: Response, db: Session = Depe
             #convert menu (database row) into a schemas.ConfirmedMenu
             #ConfigDict allows ConfirmedMenu pydantic model to read off attributes of an object 
             confirmed_menu = schemas.ConfirmedMenu.model_validate(db_menu)
-
+            db.rollback() # returns connection to the pool instead of having the connection sit "idle in transaction"
+            
             explained_specials_list = get_explanation_from_llm(confirmed_menu)
+
 
             #check if explained_specials_list.specials is same length of confirmed_menu.specials
             #also check if explained_specials_list.specials["position"] are in order from 0...n-1
