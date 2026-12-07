@@ -1,5 +1,9 @@
+import LogOutButton from "./log-out-button"
+
 export default function AccountPage() {
     return (
-        <>This is Account Page</>
+        <div>
+            <LogOutButton/>
+        </div>
     )
 }
