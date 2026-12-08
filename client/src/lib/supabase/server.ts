@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { connection } from "next/server"
 
 export async function createClient() {
   const cookieStore = await cookies()
@@ -8,7 +9,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
-      cookies: {        
+      cookies: {
         getAll() {
           return cookieStore.getAll()
         },
@@ -26,4 +27,24 @@ export async function createClient() {
       },
     }
   )
+}
+
+export async function getServerAuthHeaders(): Promise<Record<string,string>> {
+  
+  await connection(); //tells Next.js this work only runs at real request time, never in a prerender
+  
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    console.error(error);
+  }
+
+  if (!data.session) {
+    return {} //FastAPI endpoint will handle no authorization with 401 Unauthorized
+  }
+  
+  //returns plain object, spread or passed as fetch headers
+  return { Authorization: `Bearer ${data.session.access_token}` };
 }

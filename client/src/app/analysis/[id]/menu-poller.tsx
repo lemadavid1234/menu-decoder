@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { SavedMenu } from "@/types/menu"
+import { getClientAuthHeaders } from "@/lib/supabase/client"
 
 export default function MenuPoller({ id }: { id : string } ) {
 
@@ -13,7 +14,11 @@ export default function MenuPoller({ id }: { id : string } ) {
             
             console.log(`polling menu ${id}`)
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}`)
+                const authHeaders = await getClientAuthHeaders();
+
+                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}`, {
+                    headers: authHeaders
+                })
                 if (!res.ok) return //backend hiccup: try again next tick
 
                 const menu: SavedMenu = await res.json();

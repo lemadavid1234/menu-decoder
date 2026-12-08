@@ -1,9 +1,15 @@
 import { SavedMenu } from "../types/menu";
 import Link from "next/link"
+import { getServerAuthHeaders } from "@/lib/supabase/server";
+
 export default async function PrevSpecials() {
 
+    const authHeaders = await getServerAuthHeaders()
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/latest`)
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/latest`,
+        { headers: authHeaders }
+    )
 
     if (!res.ok) {
         throw new Error('error fetching most recent menu')

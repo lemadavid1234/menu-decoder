@@ -3,13 +3,17 @@ import SpecialCard from "./special-card";
 import SpecialsSkeleton from "./specials-skeleton";
 import MenuPoller from "./menu-poller";
 import Link from "next/link"
+import { getServerAuthHeaders } from "@/lib/supabase/server";
 
 
 export default async function ExplainedSpecials({ id, count }: { id: string, count: number }) {
 
     // await new Promise((resolve) => setTimeout(resolve, 5000))
+    const authHeaders = await getServerAuthHeaders();
+
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}/explanation`, {
-        method: 'POST'
+        method: 'POST',
+        headers: authHeaders
     })
 
     //handles real errors like a 404 or a 500

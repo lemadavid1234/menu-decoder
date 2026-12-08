@@ -2,6 +2,7 @@
 import { ExtractedMenu, ConfirmedMenu } from "../types/menu";
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { getClientAuthHeaders } from "@/lib/supabase/client";
 
 export default function ReviewForm({ draft, setDraft, reset }: { draft: ExtractedMenu; setDraft: (menu: ExtractedMenu) => void; reset: () => void; }) {
     
@@ -34,9 +35,11 @@ export default function ReviewForm({ draft, setDraft, reset }: { draft: Extracte
         // day: date
 
         try {
+            const authHeaders = await getClientAuthHeaders();
+            
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus`, {
                 method: 'POST',
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", ...authHeaders },
                 body: JSON.stringify(finalMenu) //endpoint takes a Pydantic model, so FastAPI expects JSON in the body
             })
 

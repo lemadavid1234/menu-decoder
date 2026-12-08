@@ -3,6 +3,7 @@ import ExplainedSpecials from "./explained-specials"
 import SpecialsSkeleton from "./specials-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation"
+import { getServerAuthHeaders } from "@/lib/supabase/server";
 
 //server component only runs once, so no useState to "refresh" page
 export default async function AnalysisPage({ params } : { params: Promise<{id: string}>}) {
@@ -12,8 +13,11 @@ export default async function AnalysisPage({ params } : { params: Promise<{id: s
 
     if (!id) return; //routes `params` values are types as 'string', 'string[]', or undefined
 
+    const authHeaders = await getServerAuthHeaders();
     // await GET
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}`)
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menus/${id}`, {
+        headers: authHeaders
+    })
 
     //invalid id parameter leads to Next.js not-found UI
     if (res.status === 404) notFound();

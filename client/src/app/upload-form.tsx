@@ -3,6 +3,7 @@ import { ExtractedMenu } from '../types/menu';
 import { useState } from 'react'
 import ReviewForm from './review-form';
 import { CameraIcon } from 'lucide-react';
+import { getClientAuthHeaders } from '@/lib/supabase/client';
 
 
 export default function UploadForm({ prevSpecials }: { prevSpecials: React.ReactNode }) {
@@ -37,12 +38,18 @@ export default function UploadForm({ prevSpecials }: { prevSpecials: React.React
         console.log("Selected file: ", formData.get('photo'))
 
         try {
+
+            
             setIsLoading(true);
             setError(undefined);
             setMenu(undefined);
             setDraft(undefined);
+
+            const authHeaders = await getClientAuthHeaders();
+            
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/photos`, {
                 method: "POST",
+                headers: authHeaders,
                 body: formData,
             });
 
