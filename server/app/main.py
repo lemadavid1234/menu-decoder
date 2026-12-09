@@ -58,7 +58,7 @@ def create_menu(confirmed_menu: schemas.ConfirmedMenu, db: Session = Depends(get
     #confirmed_menu.specials has a min_length of 1, FastAPI will return 422 if user sends a menu with 0 specials
 
     #pydantic models describe JSON, SQLAlchemy models describe tables
-    db_menu = models.Menu(day=confirmed_menu.day)
+    db_menu = models.Menu(day=confirmed_menu.day, user_id=user_id)
     for index, s in enumerate(confirmed_menu.specials):
         special = models.Special(sentence=s.sentence, price=s.price, position=index)
         db_menu.specials.append(special) 

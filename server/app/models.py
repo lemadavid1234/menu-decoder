@@ -4,6 +4,7 @@ from sqlalchemy import ForeignKey, String
 from sqlalchemy.dialects.postgresql import ARRAY
 from datetime import date
 import enum
+import uuid
 
 from typing import Optional, List
 
@@ -21,6 +22,9 @@ class Menu(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     day: Mapped[date] #so we can sort by date
+
+    #create a database index on user_id, index: separate, sorted lookup structure (a B-tree in Postgres)
+    user_id: Mapped[uuid.UUID] = mapped_column(index=True)
     
     specials: Mapped[List["Special"]] = relationship(order_by="Special.position")    
     status: Mapped[MenuStatus] = mapped_column(server_default='PENDING')
