@@ -87,25 +87,30 @@ def get_latest_menu(db: Session = Depends(get_db), user_id: UUID = Depends(get_c
     return db_latest_menu
 
 
-@app.get("/api/menus/{menu_id}", response_model=schemas.SavedMenu)
-def get_menu_by_id(menu_id: int, db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)):
+#ownership dependency function
+def get_owned_menu(menu_id: int, db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)) -> models.Menu:
+
+    stmt = select(models.Menu).where(models.Menu.user_id==user_id, models.Menu.id==menu_id).limit(1)
+
+    db_menu = db.scalar(stmt)
+
+    if db_menu is None:
+        print(f"404 menu {menu_id} not found for user {user_id}")
+        raise HTTPException(status_code=404, detail="Menu not found")
 
     #returns SQLAlchemy object, which represents a database row
-    db_menu = db.get(models.Menu, menu_id)
+    return db_menu
 
-    if not db_menu or db_menu.id != menu_id:
-        raise HTTPException(status_code=404, detail='Menu not found')
+    
+
+@app.get("/api/menus/{menu_id}", response_model=schemas.SavedMenu)
+def get_menu_by_id(db_menu: models.Menu = Depends(get_owned_menu)):
     
     return db_menu
 
 
-
 @app.post("/api/menus/{menu_id}/explanation", response_model=schemas.ExplanationResponse)
-def create_menu_explanation(menu_id: int, response: Response, db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)):
-
-    db_menu = db.get(models.Menu, menu_id)
-    if not db_menu:
-        raise HTTPException(status_code=404, detail='Menu not found')
+def create_menu_explanation(response: Response, db: Session = Depends(get_db), db_menu: models.Menu = Depends(get_owned_menu)):
 
     # check against empty lists, which were created before the min_length check 
     if not db_menu.specials:
@@ -117,7 +122,7 @@ def create_menu_explanation(menu_id: int, response: Response, db: Session = Depe
 
 
     # handle in flight duplicate calls, where user either refreshes page or opens another tab which triggers the POST /explanation endpoint again during Claude response
-    stmt = update(models.Menu).where(models.Menu.id == menu_id, models.Menu.status == models.MenuStatus.PENDING).values(status=models.MenuStatus.PROCESSING)
+    stmt = update(models.Menu).where(models.Menu.id == db_menu.id, models.Menu.status == models.MenuStatus.PENDING).values(status=models.MenuStatus.PROCESSING)
     result = db.execute(stmt) 
     db.commit()
     
