@@ -9,6 +9,9 @@ from app import models
 from app import schemas
 from sqlalchemy import select, update
 
+from uuid import UUID
+from app.auth import get_current_user #fastapi runs the auth check before the route body, and a 401 stops the request before the query runs
+
 app = FastAPI()
 
 app.add_middleware(
@@ -26,7 +29,7 @@ def greet():
 
 
 @app.post('/api/photos')
-def create_upload(photo: UploadFile):
+def create_upload(photo: UploadFile, user_id: UUID = Depends(get_current_user)):
 
     # uploading file with NO filename
     if not photo.filename:
@@ -51,7 +54,7 @@ def create_upload(photo: UploadFile):
 
 
 @app.post("/api/menus")
-def create_menu(confirmed_menu: schemas.ConfirmedMenu, db: Session = Depends(get_db)):
+def create_menu(confirmed_menu: schemas.ConfirmedMenu, db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)):
     #confirmed_menu.specials has a min_length of 1, FastAPI will return 422 if user sends a menu with 0 specials
 
     #pydantic models describe JSON, SQLAlchemy models describe tables
@@ -70,7 +73,7 @@ def create_menu(confirmed_menu: schemas.ConfirmedMenu, db: Session = Depends(get
 
 
 @app.get("/api/menus/latest", response_model=schemas.SavedMenu | None)
-def get_latest_menu(db: Session = Depends(get_db)):
+def get_latest_menu(db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)):
 
     stmt = select(models.Menu).order_by(models.Menu.day.desc())
     db_latest_menu = db.scalars(stmt).first()
@@ -83,7 +86,7 @@ def get_latest_menu(db: Session = Depends(get_db)):
 
 
 @app.get("/api/menus/{menu_id}", response_model=schemas.SavedMenu)
-def get_menu_by_id(menu_id: int, db: Session = Depends(get_db)):
+def get_menu_by_id(menu_id: int, db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)):
 
     #returns SQLAlchemy object, which represents a database row
     db_menu = db.get(models.Menu, menu_id)
@@ -96,7 +99,7 @@ def get_menu_by_id(menu_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/menus/{menu_id}/explanation", response_model=schemas.ExplanationResponse)
-def create_menu_explanation(menu_id: int, response: Response, db: Session = Depends(get_db)):
+def create_menu_explanation(menu_id: int, response: Response, db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)):
 
     db_menu = db.get(models.Menu, menu_id)
     if not db_menu:

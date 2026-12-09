@@ -16,3 +16,5 @@ load_dotenv(Path(__file__).parent.parent.parent / ".env")
 ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
 
 DATABASE_URL = os.environ["DATABASE_URL"]
+
+SUPABASE_URL = os.environ["SUPABASE_URL"]
