@@ -75,8 +75,10 @@ def create_menu(confirmed_menu: schemas.ConfirmedMenu, db: Session = Depends(get
 @app.get("/api/menus/latest", response_model=schemas.SavedMenu | None)
 def get_latest_menu(db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user)):
 
-    stmt = select(models.Menu).order_by(models.Menu.day.desc())
-    db_latest_menu = db.scalars(stmt).first()
+    stmt = select(models.Menu).where(models.Menu.user_id==user_id).order_by(models.Menu.day.desc()).limit(1)
+
+    # db_latest_menu = db.scalars(stmt).first() #first() takes the row out of SQLAlchemy's result object, or gives you None if there are no rows
+    db_latest_menu = db.scalar(stmt) #singular
 
     #user's first login with no history shouldn't be a failure but instead None
     if not db_latest_menu:
