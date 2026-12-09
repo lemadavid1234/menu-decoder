@@ -1,4 +1,4 @@
-import { SavedMenu } from "../types/menu";
+import { SavedMenu } from "@/types/menu";
 import Link from "next/link"
 import { getServerAuthHeaders } from "@/lib/supabase/server";
 

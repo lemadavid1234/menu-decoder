@@ -21,7 +21,7 @@ export default function Header() {
     return (
         <header className="bg-surface w-full flex flex-row justify-between md:flex-col items-center p-4">
             <div className="flex flex-col md:items-center">
-                <p className="text-4xl font-vibes text-burgundy">Menu Decoder</p>
+                <Link href="/" className="text-4xl font-vibes text-burgundy">Menu Decoder</Link>
                 <p className="text-xs text-burgundy tracking-widest">SPECIALS</p>
             </div>
             <Suspense fallback={<NavLinksFallback/>}>

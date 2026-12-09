@@ -1,5 +1,5 @@
 "use client";
-import { ExtractedMenu, ConfirmedMenu } from "../types/menu";
+import { ExtractedMenu, ConfirmedMenu } from "@/types/menu";
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { getClientAuthHeaders } from "@/lib/supabase/client";

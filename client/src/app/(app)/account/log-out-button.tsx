@@ -34,7 +34,7 @@ export default function LogOutButton() {
 
     return (
 
-        <button onClick={handleLogOut} disabled={isRedirecting}>Sign Out</button>
+        <button onClick={handleLogOut} disabled={isRedirecting} className="flex shrink-0 items-center gap-2 border px-5">Sign Out</button>
 
     )
 }

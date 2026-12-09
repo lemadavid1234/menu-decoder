@@ -1,5 +1,5 @@
 "use client";
-import { ExtractedMenu } from '../types/menu';
+import { ExtractedMenu } from '@/types/menu';
 import { useState } from 'react'
 import ReviewForm from './review-form';
 import { CameraIcon } from 'lucide-react';

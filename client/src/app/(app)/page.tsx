@@ -1,5 +1,5 @@
 import UploadForm from "./upload-form";
-import TodaysDate from "./components/todays-date";
+import TodaysDate from "@/app/components/todays-date";
 import PrevSpecials from "./prev-specials";
 import PrevSpecialsSkeleton from "./prev-specials-skeleton";
 import { Suspense } from "react"
