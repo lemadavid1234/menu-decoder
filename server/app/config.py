@@ -18,3 +18,6 @@ ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 SUPABASE_URL = os.environ["SUPABASE_URL"]
+
+# turns string into a list
+CORS_ORIGINS = [item.strip() for item in os.environ["CORS_ORIGINS"].split(",")]

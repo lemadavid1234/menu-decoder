@@ -1,6 +1,7 @@
 from fastapi import FastAPI, UploadFile, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends
+from app.config import CORS_ORIGINS
 
 from app.database import get_db, Session
 from app.llm import get_text_from_llm, LLMError, get_explanation_from_llm
@@ -16,7 +17,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3001"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
