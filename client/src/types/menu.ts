@@ -8,7 +8,7 @@ type Special = {
 
 export type ExtractedMenu = {
     specials: Special[]
-    day: string | null, //since res.json() gives a string, and typescript type is just a label
+    day: string, //since res.json() gives a string, and typescript type is just a label
     concerns: string | null,
     is_special: boolean
 }
@@ -16,13 +16,13 @@ export type ExtractedMenu = {
 
 export type ConfirmedMenu = {
     specials: Special[]
-    day: string | null
+    day: string
 }
 
 export type SavedMenu = {
     id: number
     specials: Special[]
-    day: string | null
+    day: string
     status: "pending" | "processing" | "completed" | "failed"
     error_message: string | null
 }
@@ -42,7 +42,7 @@ export type ExplainedSpecial = {
 }
 
 export type ExplainedMenu = {
-    day: string | null
+    day: string
     specials: ExplainedSpecial[]
     status: "completed"
 }
