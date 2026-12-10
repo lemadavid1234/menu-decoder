@@ -26,7 +26,7 @@ export default function GoogleSignInButton() {
     }
 
     return (
-        <button onClick={handleClick} disabled={isRedirecting} className="focus-visible:outline-burgundy rounded-full disabled:opacity-60 disabled:cursor-not-allowed">
+        <button onClick={handleClick} disabled={isRedirecting} className="cursor-pointer self-center focus-visible:outline-burgundy rounded-full disabled:opacity-60 disabled:cursor-not-allowed">
             <img src="/google-signin-light-pill.svg" alt="Sign in with Google"/>
         </button>
     )
